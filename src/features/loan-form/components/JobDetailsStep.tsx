@@ -6,17 +6,29 @@ import { SelectInput } from '../../../shared/ui/SelectInput';
 import { TextInput } from '../../../shared/ui/TextInput';
 import type { OutletContextType } from '../LoanForm';
 
+interface JobDetailsForm {
+  job: {
+    jobPlace: string;
+    address: string;
+  };
+}
+
 export const JobDetailsStep = () => {
   const {
     register,
-    // formState: { errors },
-  } = useFormContext();
+    formState: { errors },
+  } = useFormContext<JobDetailsForm>();
 
   const { externalJobsList, jobListIsLoading } = useOutletContext<OutletContextType>();
 
   return (
-    <Form>
-      <SelectInput label='Место работы' id='jobPlace' {...register('job.jobPlace')}>
+    <Form noValidate>
+      <SelectInput
+        label='Место работы'
+        id='jobPlace'
+        {...register('job.jobPlace', { required: 'Поле обязательно для заполнения' })}
+        error={errors.job?.jobPlace}
+      >
         {!jobListIsLoading &&
           externalJobsList.map(job => (
             <option key={job} value={job}>
@@ -24,7 +36,12 @@ export const JobDetailsStep = () => {
             </option>
           ))}
       </SelectInput>
-      <TextInput label='Адрес проживания' id='address' {...register('job.address')} />
+      <TextInput
+        label='Адрес проживания'
+        id='address'
+        {...register('job.address', { required: 'Поле обязательно для заполнения' })}
+        error={errors.job?.address}
+      />
     </Form>
   );
 };

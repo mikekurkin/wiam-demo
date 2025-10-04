@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Button, Card, CardBody, CardFooter, CardTitle, Col, Container, Row } from 'react-bootstrap';
 import { FormProvider, useForm } from 'react-hook-form';
 import { Outlet, useLocation, useNavigate } from 'react-router';
+import { SuccessModal } from './components/SuccessModal';
 import { steps } from './steps';
 
 export type OutletContextType = { externalJobsList: string[]; jobListIsLoading: boolean };
@@ -15,6 +16,9 @@ export const LoanForm = () => {
   const [externalJobsList, setExternalJobsList] = useState<string[]>([]);
   const [jobListIsLoading, setJobListIsLoading] = useState(false);
 
+  const [sentData, setSentData] = useState({});
+  const [showModal, setShowModal] = useState(false);
+
   useEffect(() => {
     setJobListIsLoading(true);
     fetch('https://dummyjson.com/products/category-list')
@@ -23,25 +27,44 @@ export const LoanForm = () => {
       .then(() => setJobListIsLoading(false));
   }, []);
 
-  const handleStepChange = (newStepIdx: number) => {
-    const newStep = steps.at(newStepIdx);
-    if (newStep === undefined) return;
-    // console.log(methods.getValues());
-    navigate(newStep.path);
-  };
-
-  const handlePrevStep = () => handleStepChange(activeStepIdx - 1);
-  const handleNextStep = () => handleStepChange(activeStepIdx + 1);
-
   const methods = useForm({
     mode: 'onBlur',
   });
 
+  const handleStepChange = (newStepIdx: number) => {
+    if (newStepIdx === steps.length) handleSubmit(methods.getValues());
+    const newStep = steps.at(newStepIdx);
+    if (newStep === undefined) return;
+    navigate(newStep.path);
+  };
+
+  const handlePrevStep = () => handleStepChange(activeStepIdx - 1);
+  const handleNextStep = async () => {
+    const isValid = await methods.trigger();
+    if (!isValid) return;
+
+    handleStepChange(activeStepIdx + 1);
+  };
+
+  const handleSubmit = data => {
+    fetch('https://dummyjson.com/products/add', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title: `${data?.personal?.firstName} ${data?.personal?.lastName}` }),
+    })
+      .then(res => res.json())
+      .then(() => {
+        console.log(`Sent:`, data);
+        setSentData(data);
+        setShowModal(true);
+      });
+  };
+
   return (
     <Container fluid>
-      <Card style={{ width: '24rem', height: '28rem' }}>
+      <Card style={{ width: '24rem', height: '30rem' }}>
         <FormProvider {...methods}>
-          <CardTitle className='m-4 mb-1'>Loan Form</CardTitle>
+          <CardTitle className='m-4 mb-1'>Заявка на получение займа</CardTitle>
           <CardBody>
             <Outlet context={{ externalJobsList, jobListIsLoading } satisfies OutletContextType} />
           </CardBody>
@@ -63,6 +86,7 @@ export const LoanForm = () => {
           </CardFooter>
         </FormProvider>
       </Card>
+      <SuccessModal data={sentData} show={showModal} handleClose={() => setShowModal(false)} />
     </Container>
   );
 };

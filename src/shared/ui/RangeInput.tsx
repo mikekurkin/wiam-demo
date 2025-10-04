@@ -1,15 +1,18 @@
 import { useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { Col, Form, Row } from 'react-bootstrap';
+import type { FieldError } from 'react-hook-form';
 
 interface RangeInputProps extends React.ComponentProps<typeof Form.Range> {
   id?: string;
   label?: string;
+  error?: FieldError;
   valueFormatter?: (value: number) => string;
 }
 
 export const RangeInput = ({
   id,
   label,
+  error,
   defaultValue,
   value,
   min,
@@ -38,7 +41,15 @@ export const RangeInput = ({
           <Form.Text>{valueFormatter(displayValue)}</Form.Text>
         </Col>
       </Row>
-      <Form.Range defaultValue={displayValue} min={min} onInput={updateDisplayValue} {...rest} ref={internalRef} />
+      <Form.Range
+        className={error ? 'is-invalid' : ''}
+        defaultValue={displayValue}
+        min={min}
+        onInput={updateDisplayValue}
+        {...rest}
+        ref={internalRef}
+      />
+      {error && <Form.Control.Feedback type='invalid'>{error.message?.toString()}</Form.Control.Feedback>}
     </Form.Group>
   );
 };
