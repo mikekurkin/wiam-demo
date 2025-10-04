@@ -1,28 +1,30 @@
-import { useEffect, useState } from 'react';
 import { Form } from 'react-bootstrap';
 
+import { useFormContext } from 'react-hook-form';
+import { useOutletContext } from 'react-router';
 import { SelectInput } from '../../../shared/ui/SelectInput';
 import { TextInput } from '../../../shared/ui/TextInput';
+import type { OutletContextType } from '../LoanForm';
 
 export const JobDetailsStep = () => {
-  const [externalJobsList, setExternalJobsList] = useState<string[]>([]);
-  const [jobListIsLoading, setJobListIsLoading] = useState(false);
+  const {
+    register,
+    // formState: { errors },
+  } = useFormContext();
 
-
-  useEffect(() => {
-    setJobListIsLoading(true);
-    fetch('https://dummyjson.com/products/category-list')
-      .then(res => res.json()) //todo: validate with zod
-      .then(setExternalJobsList)
-      .then(() => setJobListIsLoading(false));
-  }, []);
+  const { externalJobsList, jobListIsLoading } = useOutletContext<OutletContextType>();
 
   return (
     <Form>
-      <SelectInput label='Место работы' id='jobPlace'>
-        {!jobListIsLoading && externalJobsList.map(job => <option value={job}>{job}</option>)}
+      <SelectInput label='Место работы' id='jobPlace' {...register('job.jobPlace')}>
+        {!jobListIsLoading &&
+          externalJobsList.map(job => (
+            <option key={job} value={job}>
+              {job}
+            </option>
+          ))}
       </SelectInput>
-      <TextInput label='Адрес проживания' id='address' />
+      <TextInput label='Адрес проживания' id='address' {...register('job.address')} />
     </Form>
   );
 };
