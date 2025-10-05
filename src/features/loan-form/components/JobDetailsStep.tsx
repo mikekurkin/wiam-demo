@@ -1,34 +1,22 @@
 import { Form } from 'react-bootstrap';
-
 import { useFormContext } from 'react-hook-form';
 import { useOutletContext } from 'react-router';
 import { SelectInput } from '../../../shared/ui/SelectInput';
 import { TextInput } from '../../../shared/ui/TextInput';
 import type { OutletContextType } from '../LoanForm';
-
-interface JobDetailsForm {
-  job: {
-    jobPlace: string;
-    address: string;
-  };
-}
+import type { LoanFormData } from '../schemas/FormDataSchema';
 
 export const JobDetailsStep = () => {
   const {
     register,
     formState: { errors },
-  } = useFormContext<JobDetailsForm>();
+  } = useFormContext<LoanFormData>();
 
   const { externalJobsList, jobListIsLoading } = useOutletContext<OutletContextType>();
 
   return (
     <Form noValidate>
-      <SelectInput
-        label='Место работы'
-        id='jobPlace'
-        {...register('job.jobPlace', { required: 'Поле обязательно для заполнения' })}
-        error={errors.job?.jobPlace}
-      >
+      <SelectInput label='Место работы' id='jobPlace' {...register('job.jobPlace')} error={errors.job?.jobPlace}>
         {!jobListIsLoading &&
           externalJobsList.map(job => (
             <option key={job} value={job}>
@@ -36,12 +24,7 @@ export const JobDetailsStep = () => {
             </option>
           ))}
       </SelectInput>
-      <TextInput
-        label='Адрес проживания'
-        id='address'
-        {...register('job.address', { required: 'Поле обязательно для заполнения' })}
-        error={errors.job?.address}
-      />
+      <TextInput label='Адрес проживания' id='address' {...register('job.address')} error={errors.job?.address} />
     </Form>
   );
 };

@@ -2,57 +2,30 @@ import { Form } from 'react-bootstrap';
 import { useFormContext } from 'react-hook-form';
 import { SelectInput } from '../../../shared/ui/SelectInput';
 import { TextInput } from '../../../shared/ui/TextInput';
-
-interface PersonalDataForm {
-  personal: {
-    phoneNumber: string;
-    firstName: string;
-    lastName: string;
-    gender: string;
-  };
-}
+import type { LoanFormData } from '../schemas/FormDataSchema';
 
 export const PersonalDataStep = () => {
   const {
     register,
     formState: { errors },
-  } = useFormContext<PersonalDataForm>();
+  } = useFormContext<LoanFormData>();
 
   return (
     <Form>
       <TextInput
         label='Телефон'
-        id='phoneNumber'
         placeholder='0XXX XXX XXX'
         inputMode='numeric'
         type='tel'
-        {...register('personal.phoneNumber', {
-          required: 'Поле обязательно для заполнения',
-          pattern: { value: /0\d{9}/, message: 'Формат 0XXX XXX XXX' },
-        })}
+        {...register('personal.phoneNumber')}
         error={errors.personal?.phoneNumber}
         onInput={e => {
           e.currentTarget.value = e.currentTarget.value.replace(/\D/g, '');
         }}
       />
-      <TextInput
-        label='Имя'
-        id='firstName'
-        {...register('personal.firstName', { required: 'Поле обязательно для заполнения' })}
-        error={errors.personal?.firstName}
-      />
-      <TextInput
-        label='Фамилия'
-        id='lastName'
-        {...register('personal.lastName', { required: 'Поле обязательно для заполнения' })}
-        error={errors.personal?.lastName}
-      />
-      <SelectInput
-        label='Пол'
-        id='gender'
-        {...register('personal.gender', { required: 'Поле обязательно для заполнения' })}
-        error={errors.personal?.gender}
-      >
+      <TextInput label='Имя' {...register('personal.firstName')} error={errors.personal?.firstName} />
+      <TextInput label='Фамилия' {...register('personal.lastName')} error={errors.personal?.lastName} />
+      <SelectInput label='Пол' {...register('personal.gender')} error={errors.personal?.gender}>
         <option value='m'>Мужской</option>
         <option value='f'>Женский</option>
       </SelectInput>

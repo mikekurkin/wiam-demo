@@ -1,9 +1,10 @@
-// import { useCallback, useState } from 'react';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { Button, Card, CardBody, CardFooter, CardTitle, Col, Container, Row } from 'react-bootstrap';
 import { FormProvider, useForm } from 'react-hook-form';
 import { Outlet, useLocation, useNavigate } from 'react-router';
 import { SuccessModal } from './components/SuccessModal';
+import { LoanFormDataSchema, type LoanFormData } from './schemas/FormDataSchema';
 import { steps } from './steps';
 
 export type OutletContextType = { externalJobsList: string[]; jobListIsLoading: boolean };
@@ -16,7 +17,7 @@ export const LoanForm = () => {
   const [externalJobsList, setExternalJobsList] = useState<string[]>([]);
   const [jobListIsLoading, setJobListIsLoading] = useState(false);
 
-  const [sentData, setSentData] = useState({});
+  const [sentData, setSentData] = useState<LoanFormData | undefined>();
   const [showModal, setShowModal] = useState(false);
 
   useEffect(() => {
@@ -28,25 +29,37 @@ export const LoanForm = () => {
   }, []);
 
   const methods = useForm({
-    mode: 'onBlur',
+    resolver: zodResolver(LoanFormDataSchema),
   });
 
-  const handleStepChange = (newStepIdx: number) => {
-    if (newStepIdx === steps.length) handleSubmit(methods.getValues());
+  const handlePrevStep = () => {
+    const newStep = steps.at(activeStepIdx - 1);
+    if (newStep) navigate(newStep.path);
+  };
+
+  const handleNextStep = async () => {
+    const newStepIdx = activeStepIdx + 1;
+
+    if (newStepIdx === steps.length) {
+      // On last step, validate entire form
+      // If for some reason there are errors on previous steps,
+      // navigate to step with error
+      await methods.trigger();
+      const invalidSteps = Object.keys(methods.formState.errors) as (keyof typeof methods.formState.errors)[];
+      if (invalidSteps.length > 0) navigate(invalidSteps[0]);
+      else handleSubmit(methods.getValues());
+      return;
+    }
+
+    const isValid = await methods.trigger(steps.at(activeStepIdx)?.path);
+    if (!isValid) return;
+
     const newStep = steps.at(newStepIdx);
     if (newStep === undefined) return;
     navigate(newStep.path);
   };
 
-  const handlePrevStep = () => handleStepChange(activeStepIdx - 1);
-  const handleNextStep = async () => {
-    const isValid = await methods.trigger();
-    if (!isValid) return;
-
-    handleStepChange(activeStepIdx + 1);
-  };
-
-  const handleSubmit = data => {
+  const handleSubmit = (data: LoanFormData) => {
     fetch('https://dummyjson.com/products/add', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -86,7 +99,7 @@ export const LoanForm = () => {
           </CardFooter>
         </FormProvider>
       </Card>
-      <SuccessModal data={sentData} show={showModal} handleClose={() => setShowModal(false)} />
+      {sentData && <SuccessModal data={sentData} show={showModal} handleClose={() => setShowModal(false)} />}
     </Container>
   );
 };
