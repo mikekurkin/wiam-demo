@@ -9,6 +9,11 @@ import { SuccessModal } from './components/SuccessModal';
 import { LoanFormDataSchema, type LoanFormData } from './schemas/FormDataSchema';
 import { steps } from './steps';
 
+// This project uses:
+// `react-hook-form` - for minimal‑boilerplate form state management
+// `zod` - for type-safe schema validation
+// `@hookform/resolvers/zod` - to connect `react-hook-form` with `zod` for form fields validation
+
 export type OutletContextType = { externalJobsList: string[]; jobListIsLoading: boolean };
 
 export const LoanForm = () => {
@@ -89,7 +94,7 @@ export const LoanForm = () => {
               </Col>
               <Col xs='auto'>
                 <Button variant='primary' onClick={handleNextStep}>
-                  {activeStepIdx < steps.length - 1 ? 'Далее' : 'Отправить'}
+                  {activeStepIdx < steps.length - 1 ? 'Далее' : 'Подать заявку'}
                 </Button>
               </Col>
             </Row>
