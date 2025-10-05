@@ -1,73 +1,80 @@
-# React + TypeScript + Vite
+# WIAM Demo
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Тестовое задание на позицию "Frontend разработчик (middle+/senior)".
+Затраченное время — ~8 часов.
 
-Currently, two official plugins are available:
+## Запуск приложения
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+**Требуется:** `node >= 20.19.0` (зависимость Vite)
 
-## React Compiler
+* `npm install` — установка зависимости
+* `npm run dev` — запуск в режиме разработки
+* `npm run build` — сборка проекта
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## В проекте используются:
 
-## Expanding the ESLint configuration
+- **`react-router`** - для управления маршрутизацией
+- **`bootstrap`**, **`react-bootstrap`** - для использования готовых компонентов форм на основе Bootstrap
+- **`react-hook-form`** - для лаконичного управлении состоянием форм
+- **`zod`** - для type-safe валидации схем
+- **`@hookform/resolvers/zod`** - чтобы связать `zod` с `react-hook-form` для валидации полей форм
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Техническое задание
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+### Тестовое задание для фронтенд-разработчика на React
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+#### Цель:
+Разработать одностраничное приложение (SPA) с тремя последовательными формами для сбора данных пользователя с валидацией данных и финальным модальным окном подтверждения.
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+#### Технические требования:
+- [x] Использовать TypeScript.
+- [x] Использовать React.
+- [x] Использовать React Router для переключения между формами.
+- [x] Можно использовать Bootstrap для стилизации по желанию.
+- [x] Использование дополнительных библиотек приветствуется, но необходимо обязательно обосновать выбор (комментарием в коде).
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+#### Описание форм:
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+**Форма 1: Личные данные**
+- **Поля ввода:**
+    - [x] Телефон (input type="tel", обязательное поле, маска для ввода 0XXX XXX XXX)
+    - [x] Имя (input type="text", обязательное поле)
+    - [x] Фамилия (input type="text", обязательное поле)
+    - [x] Пол (select с опциями "Мужской", "Женский", обязательное поле)
+- **Кнопка:**
+    - [x] "Далее" (переключение на следующую форму)
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+**Форма 2: Адрес и место работы**
+- **Поля ввода:**
+    - [x] Место работы (select с предварительно заданными опциями, обязательное поле). В качестве источника данных для данного поля использовать https://dummyjson.com/docs/products#products-category_list (метод Get products category list). Предусмотреть возможность переиспользования результата полученного по API.
+    - [x] Адрес проживания (input type="text", обязательное поле)
+- **Кнопки:**
+    - [x] "Назад" (возвращение на предыдущую форму)
+    - [x] "Далее" (переключение на следующую форму)
+
+**Форма 3: Параметры займа**
+- **Поля ввода:**
+    - [x] Ползунок для выбора суммы займа (от $200 до $1000, шаг 100, обязательное поле)
+    - [x] Ползунок для выбора срока займа (от 10 до 30 дней, шаг 1 день, обязательное поле)
+- **Кнопки:**
+    - [x] "Назад" (возвращение на предыдущую форму)
+    - [x] "Подать заявку". При нажатии на кнопку использовать тестовый API метод https://dummyjson.com/docs/products#products-add (метод Add a new product). Отправить для примера: {"title": firstName + ' ' + lastName}. Затем показ модального окна.
+
+#### Финальная модалка:
+- [x] После получения результата от тестового сервера, должно появиться модальное окно с текстом:
+  ```
+  Поздравляем, <Фамилия> <Имя>. Вам одобрена <сумма> на <срок> дней.
+  ```
+  где `<Фамилия>`, `<Имя>`, `<сумма>` и `<срок>` заменяются на данные, введенные пользователем.
+
+#### Дополнительные требования:
+- [x] Все поля обязательны для заполнения. При попытке перейти на следующую форму без заполнения всех обязательных полей должна отображаться ошибка.
+- [x] Данные из всех форм должны сохраняться в состоянии приложения и быть доступны на любом шаге.
+- [x] Кнопка "Назад" на второй форме должна возвращать на первую форму, сохраняя при этом введенные данные.
+- [x] Для стилизации можно использовать Bootstrap или любую другую библиотеку на ваше усмотрение.
+- [x] Важно придерживаться технического задания.
+- [x] Необходимо указать время затраченное на выполнение задания.
+
+#### Предоставление результата:
+- [x] Исходный код должен быть размещен на GitHub или другой платформе для совместной работы с кодом.
+- [x] В README файле должно быть указано, как запустить проект и проверить его работоспособность.
