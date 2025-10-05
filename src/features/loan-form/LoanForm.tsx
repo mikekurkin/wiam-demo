@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react';
 import { Button, Card, CardBody, CardFooter, CardTitle, Col, Container, Row } from 'react-bootstrap';
 import { FormProvider, useForm } from 'react-hook-form';
 import { Outlet, useLocation, useNavigate } from 'react-router';
+import { fetchJobsList } from './api/jobs';
+import { submitLoanForm } from './api/submitForm';
 import { SuccessModal } from './components/SuccessModal';
 import { LoanFormDataSchema, type LoanFormData } from './schemas/FormDataSchema';
 import { steps } from './steps';
@@ -20,17 +22,26 @@ export const LoanForm = () => {
   const [sentData, setSentData] = useState<LoanFormData | undefined>();
   const [showModal, setShowModal] = useState(false);
 
-  useEffect(() => {
-    setJobListIsLoading(true);
-    fetch('https://dummyjson.com/products/category-list')
-      .then(res => res.json()) //todo: validate with zod
-      .then(setExternalJobsList)
-      .then(() => setJobListIsLoading(false));
-  }, []);
-
   const methods = useForm({
     resolver: zodResolver(LoanFormDataSchema),
   });
+
+  useEffect(() => {
+    setJobListIsLoading(true);
+    fetchJobsList()
+      .then(setExternalJobsList)
+      .catch(err => console.error('Error while fetching jobs list:', err))
+      .finally(() => setJobListIsLoading(false));
+  }, []);
+
+  const handleSubmit = (data: LoanFormData) => {
+    submitLoanForm(data)
+      .then(() => {
+        setSentData(data);
+        setShowModal(true);
+      })
+      .catch(err => console.error('Error while submitting loan form:', err));
+  };
 
   const handlePrevStep = () => {
     const newStep = steps.at(activeStepIdx - 1);
@@ -57,20 +68,6 @@ export const LoanForm = () => {
     const newStep = steps.at(newStepIdx);
     if (newStep === undefined) return;
     navigate(newStep.path);
-  };
-
-  const handleSubmit = (data: LoanFormData) => {
-    fetch('https://dummyjson.com/products/add', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ title: `${data?.personal?.firstName} ${data?.personal?.lastName}` }),
-    })
-      .then(res => res.json())
-      .then(() => {
-        console.log(`Sent:`, data);
-        setSentData(data);
-        setShowModal(true);
-      });
   };
 
   return (
